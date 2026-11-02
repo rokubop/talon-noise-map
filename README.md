@@ -39,8 +39,8 @@ git clone https://github.com/rokubop/talon-noise-map
 ctx = Context()
 
 noise_map = {
-    "pop": ("jump", lambda: actions.user.gamekit_button_tap("a")),
-    "hiss": ("dash", lambda: actions.user.gamekit_button_tap("x")),
+    "pop": ("jump", lambda: actions.user.gamekit_gamepad_button_tap("a")),
+    "hiss": ("dash", lambda: actions.user.gamekit_gamepad_button_tap("x")),
     "hiss_stop": ("", lambda: None),
 }
 
