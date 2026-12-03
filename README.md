@@ -1,6 +1,6 @@
 # Talon Noise Map
 
-![Version](https://img.shields.io/badge/version-0.5.2-blue)
+![Version](https://img.shields.io/badge/version-0.6.0-blue)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 
 Advanced remapping for your default Talon pop and hiss noises, using [talon-input-map](https://github.com/rokubop/talon-input-map/) - with combos, modes, throttle, debounce, and more.
@@ -39,8 +39,8 @@ git clone https://github.com/rokubop/talon-noise-map
 ctx = Context()
 
 noise_map = {
-    "pop": ("jump", lambda: actions.user.gamekit_button_tap("a")),
-    "hiss": ("dash", lambda: actions.user.gamekit_button_tap("x")),
+    "pop": ("jump", lambda: actions.user.gamekit_gamepad_button_tap("a")),
+    "hiss": ("dash", lambda: actions.user.gamekit_gamepad_button_tap("x")),
     "hiss_stop": ("", lambda: None),
 }
 
