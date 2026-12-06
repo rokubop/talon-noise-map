@@ -161,6 +161,49 @@ def _find_bound_actions(*registries):
     return action_names
 
 
+_CHANNEL_CALL = re.compile(r'user\.(input_map_channel_handle(?:_parrot)?)\(\s*"([^"]+)"\s*,\s*"([^"]+)"')
+
+
+def _find_bound_channel_inputs(*registries) -> dict:
+    """`{action: {(channel, input)}}` that pop/hiss bindings feed through
+    another input_map channel, never noise_map's own."""
+    found = {}
+    for reg in registries:
+        for noise_name in ("pop", "hiss"):
+            for impl in reg.get(noise_name, []):
+                code = getattr(getattr(impl, "script", None), "code", None) or ""
+                for action, channel, input_name in _CHANNEL_CALL.findall(code):
+                    if channel != CHANNEL:
+                        found.setdefault(action, set()).add((channel, input_name))
+    return found
+
+
+# (channel, input) pairs a pop/hiss binding feeds, skipped while noise_map is active
+_skipped_channel_inputs = set()
+
+
+def _override_channel_handles(found: dict) -> list:
+    """Skip the channel inputs pop/hiss bindings feed. input_map_channel_handle
+    can't be skipped whole: noise_map's own channel and others (pedals) call it."""
+    _skipped_channel_inputs.update(pair for pairs in found.values() for pair in pairs)
+    done = []
+    if "input_map_channel_handle" in found:
+        @ctx_override.action("user.input_map_channel_handle")
+        def input_map_channel_handle(channel: str, input_name: str):
+            if (channel, input_name) in _skipped_channel_inputs:
+                return
+            actions.next(channel, input_name)
+        done.append("user.input_map_channel_handle")
+    if "input_map_channel_handle_parrot" in found:
+        @ctx_override.action("user.input_map_channel_handle_parrot")
+        def input_map_channel_handle_parrot(channel: str, input_name: str, power: float, f0: float, f1: float, f2: float):
+            if (channel, input_name) in _skipped_channel_inputs:
+                return
+            actions.next(channel, input_name, power, f0, f1, f2)
+        done.append("user.input_map_channel_handle_parrot")
+    return done
+
+
 _overrides_applied = False
 
 
@@ -178,10 +221,12 @@ def _override_pop_hiss_actions():
     _overrides_applied = True
 
     skip_prefixes = ["user.noise_map", "user.input_map"]
-    bound_actions = _find_bound_actions(
-        getattr(registry, "parrot_noises", {}),
-        getattr(registry, "noises", {}),
-    )
+    registries = (getattr(registry, "parrot_noises", {}), getattr(registry, "noises", {}))
+    bound_actions = _find_bound_actions(*registries)
+    channel_overrides = _override_channel_handles(_find_bound_channel_inputs(*registries))
+    if channel_overrides:
+        pairs = ", ".join(f"{c}:{i}" for c, i in sorted(_skipped_channel_inputs))
+        print(f"[noise_map] skipping channel inputs: {pairs}")
     target_actions = set()
 
     for action_name in bound_actions:
