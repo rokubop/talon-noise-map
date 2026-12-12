@@ -1,5 +1,6 @@
 import inspect
 import re
+import traceback
 from dataclasses import dataclass
 
 from talon import Module, Context, actions, app, noise, registry
@@ -33,9 +34,26 @@ class _PhraseEvent:
 
 
 def _fire_event(event):
-    """Fire an event to all registered noise_map event subscribers."""
-    for cb in _event_subscribers:
-        cb(event)
+    """Fire an event to all registered noise_map event subscribers. One that
+    raises is printed, the rest still run."""
+    for cb in list(_event_subscribers):
+        try:
+            cb(event)
+        except Exception:
+            traceback.print_exc()
+
+
+def _same_callback(a, b) -> bool:
+    """`a` and `b` are one callback, also across a hot reload, which makes a
+    new function: same module and qualified name. Lambdas only by identity."""
+    if a == b:
+        return True
+    name = getattr(a, "__qualname__", "")
+    return bool(
+        name and "<lambda>" not in name
+        and name == getattr(b, "__qualname__", "")
+        and getattr(a, "__module__", "") == getattr(b, "__module__", "")
+    )
 
 
 def _noise_pop(_):
@@ -314,7 +332,7 @@ class Actions:
             _event_subscribers.remove(cb)
         except ValueError:
             for sub in _event_subscribers:
-                if sub.__name__ == cb.__name__:
+                if _same_callback(sub, cb):
                     _event_subscribers.remove(sub)
                     break
 
