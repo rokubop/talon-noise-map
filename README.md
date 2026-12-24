@@ -172,6 +172,8 @@ When enabled, `noise_map` automatically suppresses Talon's default pop/hiss beha
 | `noise_map_mode_get()` | Get current mode |
 | `noise_map_mode_cycle()` | Cycle to next mode |
 | `noise_map_mode_revert()` | Revert to previous mode |
+| `noise_map_mode_phrase_set(input, phrase)` | Set pop or hiss to say a phrase in place of its own binding |
+| `noise_map_mode_phrase_clear(input?)` | Its own binding again |
 | `noise_map_get(mode?)` | Get map dict for a mode |
 | `noise_map_get_legend(mode?)` | Get legend for a mode |
 | `noise_map_reset()` | Re-register with fresh map |

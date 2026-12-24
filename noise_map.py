@@ -1,7 +1,5 @@
 import inspect
 import re
-import traceback
-from dataclasses import dataclass
 
 from talon import Module, Context, actions, app, noise, registry
 
@@ -18,64 +16,13 @@ _pop_registered = False
 _hiss_registered = False
 _saved_noise_callbacks = {}
 
-# Phrase override state
-_phrase_overrides = {}  # {"pop": "jump", "hiss": "forward"}
-
-# Local event subscribers for phrase events
-_event_subscribers = []
-
-
-@dataclass
-class _PhraseEvent:
-    type: str
-    mode: str
-    input: str = ""
-    label: str = ""
-
-
-def _fire_event(event):
-    """Fire an event to all registered noise_map event subscribers. One that
-    raises is printed, the rest still run."""
-    for cb in list(_event_subscribers):
-        try:
-            cb(event)
-        except Exception:
-            traceback.print_exc()
-
-
-def _same_callback(a, b) -> bool:
-    """`a` and `b` are one callback, also across a hot reload, which makes a
-    new function: same module and qualified name. Lambdas only by identity."""
-    if a == b:
-        return True
-    name = getattr(a, "__qualname__", "")
-    return bool(
-        name and "<lambda>" not in name
-        and name == getattr(b, "__qualname__", "")
-        and getattr(a, "__module__", "") == getattr(b, "__module__", "")
-    )
-
 
 def _noise_pop(_):
-    if "pop" in _phrase_overrides:
-        phrase = _phrase_overrides["pop"]
-        actions.mimic(phrase)
-        _fire_event(_PhraseEvent(type="input", mode="phrase", input="pop", label=phrase))
-        return
     actions.user.input_map_channel_handle(CHANNEL, "pop")
 
 
 def _noise_hiss(active):
-    if "hiss" in _phrase_overrides:
-        if active:
-            phrase = _phrase_overrides["hiss"]
-            actions.mimic(phrase)
-            _fire_event(_PhraseEvent(type="input", mode="phrase", input="hiss", label=phrase))
-        return
-    if active:
-        actions.user.input_map_channel_handle(CHANNEL, "hiss")
-    else:
-        actions.user.input_map_channel_handle(CHANNEL, "hiss_stop")
+    actions.user.input_map_channel_handle(CHANNEL, "hiss" if active else "hiss_stop")
 
 
 def _suspend_noise_callbacks():
@@ -127,7 +74,6 @@ def _disable():
         _hiss_registered = False
     _restore_noise_callbacks()
     actions.user.input_map_channel_unregister(CHANNEL)
-    _phrase_overrides.clear()
     ctx.tags = []
 
 
@@ -290,8 +236,6 @@ class Actions:
 
     def noise_map_mode_get() -> str:
         """Get the current noise_map mode"""
-        if _phrase_overrides:
-            return "phrase"
         return actions.user.input_map_channel_mode_get(CHANNEL)
 
     def noise_map_mode_cycle() -> str:
@@ -308,49 +252,25 @@ class Actions:
 
     def noise_map_get_legend(mode: str = None) -> dict:
         """Get the legend for the noise_map"""
-        legend = actions.user.input_map_channel_get_legend(CHANNEL, mode)
-        if _phrase_overrides and mode is None:
-            for input_name, phrase in _phrase_overrides.items():
-                legend[input_name] = phrase
-        return legend
+        return actions.user.input_map_channel_get_legend(CHANNEL, mode)
 
     def noise_map_reset():
-        """Reset the noise_map by re-registering with a fresh map"""
-        actions.user.input_map_channel_unregister(CHANNEL)
-        noise_map = actions.user.noise_map()
-        actions.user.input_map_channel_register(CHANNEL, noise_map)
+        """Register a fresh noise_map, its phrases kept"""
+        actions.user.input_map_channel_register(CHANNEL, actions.user.noise_map())
 
     def noise_map_event_register(cb: callable):
         """Register an event callback for noise_map"""
         actions.user.input_map_channel_event_register(CHANNEL, cb)
-        _event_subscribers.append(cb)
 
     def noise_map_event_unregister(cb: callable):
         """Unregister an event callback for noise_map"""
         actions.user.input_map_channel_event_unregister(CHANNEL, cb)
-        try:
-            _event_subscribers.remove(cb)
-        except ValueError:
-            for sub in _event_subscribers:
-                if _same_callback(sub, cb):
-                    _event_subscribers.remove(sub)
-                    break
 
     def noise_map_mode_phrase_set(input_name: str, phrase: str):
-        """Set a phrase override for an input (pop or hiss), entering phrase mode.
-        When the noise fires, it mimics the phrase instead of the configured action."""
-        _phrase_overrides[input_name] = phrase
-        _fire_event(_PhraseEvent(type="mode_change", mode="phrase"))
+        """Set pop or hiss to say a phrase in place of its own binding, in
+        every mode, until it's cleared or noise_map disabled"""
+        actions.user.input_map_channel_phrase_set(CHANNEL, input_name, phrase)
 
     def noise_map_mode_phrase_clear(input_name: str = ""):
-        """Clear phrase override for an input, or all if empty.
-        Reverts to the base noise_map mode when no overrides remain."""
-        if input_name:
-            _phrase_overrides.pop(input_name, None)
-        else:
-            _phrase_overrides.clear()
-        if _phrase_overrides:
-            _fire_event(_PhraseEvent(type="mode_change", mode="phrase"))
-        else:
-            current_mode = actions.user.input_map_channel_mode_get(CHANNEL)
-            _fire_event(_PhraseEvent(type="mode_change", mode=current_mode))
+        """An input's own binding again, or both when left out"""
+        actions.user.input_map_channel_phrase_clear(CHANNEL, input_name)
