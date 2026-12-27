@@ -11,7 +11,7 @@ Advanced remapping for your default Talon pop and hiss noises, using [talon-inpu
 
 ### Dependencies
 
-- [**talon-input-map**](https://github.com/rokubop/talon-input-map/) (v1.1.1+)
+- [**talon-input-map**](https://github.com/rokubop/talon-input-map/) (v2.0.0+)
 
 ### Install
 

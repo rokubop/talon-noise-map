@@ -11,7 +11,7 @@
   "tags": [],
   "dependencies": {
     "talon-input-map": {
-      "min_version": "1.1.1",
+      "min_version": "2.0.0",
       "namespace": "user.input_map",
       "github": "https://github.com/rokubop/talon-input-map/"
     }
@@ -50,6 +50,8 @@
       "user.input_map_channel_mode_get",
       "user.input_map_channel_mode_revert",
       "user.input_map_channel_mode_set",
+      "user.input_map_channel_phrase_clear",
+      "user.input_map_channel_phrase_set",
       "user.input_map_channel_register",
       "user.input_map_channel_unregister"
     ]
