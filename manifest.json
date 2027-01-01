@@ -2,7 +2,7 @@
   "name": "talon-noise-map",
   "title": "Talon Noise Map",
   "description": "Advanced remapping for your default Talon pop and hiss noises, using talon-input-map",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "status": "experimental",
   "namespace": "user.noise_map",
   "github": "https://github.com/rokubop/talon-noise-map",
@@ -11,7 +11,7 @@
   "tags": [],
   "dependencies": {
     "talon-input-map": {
-      "min_version": "1.1.1",
+      "min_version": "2.0.0",
       "namespace": "user.input_map",
       "github": "https://github.com/rokubop/talon-input-map/"
     }
@@ -30,6 +30,8 @@
       "user.noise_map_get_legend",
       "user.noise_map_mode_cycle",
       "user.noise_map_mode_get",
+      "user.noise_map_mode_phrase_clear",
+      "user.noise_map_mode_phrase_set",
       "user.noise_map_mode_revert",
       "user.noise_map_mode_set",
       "user.noise_map_reset",
@@ -43,17 +45,20 @@
       "user.input_map_channel_get",
       "user.input_map_channel_get_legend",
       "user.input_map_channel_handle",
+      "user.input_map_channel_handle_parrot",
       "user.input_map_channel_mode_cycle",
       "user.input_map_channel_mode_get",
       "user.input_map_channel_mode_revert",
       "user.input_map_channel_mode_set",
+      "user.input_map_channel_phrase_clear",
+      "user.input_map_channel_phrase_set",
       "user.input_map_channel_register",
       "user.input_map_channel_unregister"
     ]
   },
   "validateDependencies": true,
   "_generator": "talon-pack",
-  "_generatorVersion": "3.3.1",
+  "_generatorVersion": "3.3.2",
   "_generatorRequiresVersionAction": true,
   "_generatorStrictNamespace": true,
   "_generatorFrozenFields": []

@@ -1,6 +1,6 @@
 # Talon Noise Map
 
-![Version](https://img.shields.io/badge/version-0.5.2-blue)
+![Version](https://img.shields.io/badge/version-0.6.0-blue)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 
 Advanced remapping for your default Talon pop and hiss noises, using [talon-input-map](https://github.com/rokubop/talon-input-map/) - with combos, modes, throttle, debounce, and more.
@@ -11,7 +11,7 @@ Advanced remapping for your default Talon pop and hiss noises, using [talon-inpu
 
 ### Dependencies
 
-- [**talon-input-map**](https://github.com/rokubop/talon-input-map/) (v1.1.1+)
+- [**talon-input-map**](https://github.com/rokubop/talon-input-map/) (v2.0.0+)
 
 ### Install
 
@@ -39,8 +39,8 @@ git clone https://github.com/rokubop/talon-noise-map
 ctx = Context()
 
 noise_map = {
-    "pop": ("jump", lambda: actions.user.gamekit_button_tap("a")),
-    "hiss": ("dash", lambda: actions.user.gamekit_button_tap("x")),
+    "pop": ("jump", lambda: actions.user.gamekit_gamepad_button_tap("a")),
+    "hiss": ("dash", lambda: actions.user.gamekit_gamepad_button_tap("x")),
     "hiss_stop": ("", lambda: None),
 }
 
@@ -172,6 +172,8 @@ When enabled, `noise_map` automatically suppresses Talon's default pop/hiss beha
 | `noise_map_mode_get()` | Get current mode |
 | `noise_map_mode_cycle()` | Cycle to next mode |
 | `noise_map_mode_revert()` | Revert to previous mode |
+| `noise_map_mode_phrase_set(input, phrase)` | Set pop or hiss to say a phrase in place of its own binding |
+| `noise_map_mode_phrase_clear(input?)` | Its own binding again |
 | `noise_map_get(mode?)` | Get map dict for a mode |
 | `noise_map_get_legend(mode?)` | Get legend for a mode |
 | `noise_map_reset()` | Re-register with fresh map |
